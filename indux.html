@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NoSQL — Complete Study Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0d14;
+    --surface: #111520;
+    --surface2: #171c2e;
+    --border: #1e2540;
+    --accent1: #4f8ef7;
+    --accent2: #e05c5c;
+    --accent3: #48d9a4;
+    --accent4: #f5a623;
+    --accent5: #b06ef5;
+    --text: #dce4f5;
+    --muted: #6b7899;
+    --heading: #f0f5ff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Lora', serif;
+    font-size: 16px;
+    line-height: 1.8;
+    overflow-x: hidden;
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    padding: 60px 20px;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 30%, rgba(79,142,247,.12) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 80% 70%, rgba(176,110,245,.1) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 50% 50%, rgba(72,217,164,.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(79,142,247,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,142,247,.04) 1px, transparent 1px);
+    background-size: 50px 50px;
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--accent3);
+    margin-bottom: 20px;
+    animation: fadeUp .8s ease both;
+  }
+
+  .hero-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(3rem, 9vw, 7rem);
+    font-weight: 800;
+    line-height: 1;
+    color: var(--heading);
+    letter-spacing: -2px;
+    margin-bottom: 20px;
+    animation: fadeUp .8s .15s ease both;
+  }
+
+  .hero-title span {
+    background: linear-gradient(135deg, var(--accent1), var(--accent5));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-size: 1.1rem;
+    color: var(--muted);
+    max-width: 560px;
+    animation: fadeUp .8s .3s ease both;
+    margin-bottom: 40px;
+  }
+
+  .toc-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    animation: fadeUp .8s .45s ease both;
+  }
+
+  .toc-pill {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    padding: 8px 18px;
+    border-radius: 100px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    text-decoration: none;
+    transition: all .25s;
+    background: var(--surface);
+  }
+  .toc-pill:hover { border-color: var(--accent1); color: var(--accent1); background: rgba(79,142,247,.08); }
+
+  /* ─── SECTIONS ─── */
+  .section {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 80px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  h2.section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 700;
+    color: var(--heading);
+    letter-spacing: -1px;
+    margin-bottom: 24px;
+    line-height: 1.15;
+  }
+
+  h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--heading);
+    margin: 32px 0 12px;
+    letter-spacing: -.3px;
+  }
+
+  p { margin-bottom: 16px; color: var(--text); }
+
+  /* ─── CARDS ─── */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin: 32px 0;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 24px;
+    position: relative;
+    overflow: hidden;
+    transition: transform .25s, border-color .25s;
+  }
+  .card:hover { transform: translateY(-4px); }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 16px 16px 0 0;
+  }
+  .card.blue::before  { background: var(--accent1); border-color: rgba(79,142,247,.3); }
+  .card.red::before   { background: var(--accent2); }
+  .card.green::before { background: var(--accent3); }
+  .card.gold::before  { background: var(--accent4); }
+  .card.purple::before{ background: var(--accent5); }
+
+  .card:hover.blue   { border-color: rgba(79,142,247,.4); }
+  .card:hover.red    { border-color: rgba(224,92,92,.4); }
+  .card:hover.green  { border-color: rgba(72,217,164,.4); }
+  .card:hover.gold   { border-color: rgba(245,166,35,.4); }
+  .card:hover.purple { border-color: rgba(176,110,245,.4); }
+
+  .card-icon { font-size: 2rem; margin-bottom: 14px; }
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--heading);
+    margin-bottom: 10px;
+  }
+  .card p { font-size: .9rem; color: var(--muted); margin: 0; line-height: 1.6; }
+
+  /* ─── DB TYPE CARDS ─── */
+  .dbtype {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 20px;
+    transition: border-color .25s;
+  }
+  .dbtype:hover { border-color: var(--accent1); }
+
+  .dbtype-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .dbtype-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    padding: 5px 12px;
+    border-radius: 100px;
+    text-transform: uppercase;
+  }
+
+  .dbtype-badge.blue   { background: rgba(79,142,247,.15); color: var(--accent1); border: 1px solid rgba(79,142,247,.3); }
+  .dbtype-badge.green  { background: rgba(72,217,164,.15); color: var(--accent3); border: 1px solid rgba(72,217,164,.3); }
+  .dbtype-badge.gold   { background: rgba(245,166,35,.15);  color: var(--accent4); border: 1px solid rgba(245,166,35,.3); }
+  .dbtype-badge.purple { background: rgba(176,110,245,.15); color: var(--accent5); border: 1px solid rgba(176,110,245,.3); }
+
+  .dbtype h3 { margin: 0 0 0 0; font-size: 1.4rem; }
+
+  .examples-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 16px 0;
+  }
+  .ex-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    padding: 4px 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--muted);
+  }
+
+  .pros-cons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 16px;
+  }
+  @media(max-width:600px){ .pros-cons { grid-template-columns: 1fr; } }
+
+  .pros, .cons {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 16px 20px;
+  }
+  .pros-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--accent3);
+    margin-bottom: 10px;
+  }
+  .cons-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--accent2);
+    margin-bottom: 10px;
+  }
+  .pros li, .cons li {
+    font-size: .88rem;
+    margin-left: 16px;
+    margin-bottom: 6px;
+    color: var(--muted);
+  }
+
+  /* ─── CAP TRIANGLE ─── */
+  .cap-visual {
+    display: flex;
+    justify-content: center;
+    margin: 40px 0;
+  }
+
+  .triangle-wrap {
+    position: relative;
+    width: 340px;
+    height: 300px;
+  }
+
+  .triangle-wrap svg { width: 100%; height: 100%; }
+
+  .cap-nodes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 24px 0;
+  }
+
+  .cap-node {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 16px;
+    text-align: center;
+  }
+
+  .cap-node-letter {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.5rem;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .cap-node-name {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .cap-node p { font-size: .82rem; color: var(--muted); margin: 0; line-height: 1.5; }
+
+  .cap-combos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 24px 0;
+  }
+  @media(max-width:600px){ .cap-combos { grid-template-columns: 1fr; } }
+
+  .cap-combo {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+  }
+  .combo-label {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.4rem;
+    margin-bottom: 6px;
+  }
+  .combo-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .combo-examples {
+    font-size: .82rem;
+    color: var(--muted);
+  }
+
+  /* ─── BASE TABLE ─── */
+  .acid-base-compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin: 32px 0;
+  }
+  @media(max-width:600px){ .acid-base-compare { grid-template-columns: 1fr; } }
+
+  .acid-box, .base-box {
+    border-radius: 14px;
+    padding: 28px;
+  }
+  .acid-box {
+    background: rgba(79,142,247,.07);
+    border: 1px solid rgba(79,142,247,.2);
+  }
+  .base-box {
+    background: rgba(72,217,164,.07);
+    border: 1px solid rgba(72,217,164,.2);
+  }
+
+  .prop-list { list-style: none; padding: 0; }
+  .prop-list li {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 12px;
+    font-size: .92rem;
+  }
+  .prop-list li:last-child { border-bottom: none; }
+
+  .prop-letter {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1rem;
+    min-width: 24px;
+  }
+  .acid-box .prop-letter { color: var(--accent1); }
+  .base-box .prop-letter { color: var(--accent3); }
+
+  /* ─── CALLOUT ─── */
+  .callout {
+    border-left: 3px solid var(--accent4);
+    background: rgba(245,166,35,.06);
+    border-radius: 0 12px 12px 0;
+    padding: 18px 24px;
+    margin: 24px 0;
+    font-size: .95rem;
+  }
+  .callout strong { color: var(--accent4); font-family: 'Syne', sans-serif; }
+
+  .callout.info { border-color: var(--accent1); background: rgba(79,142,247,.06); }
+  .callout.info strong { color: var(--accent1); }
+
+  .callout.warn { border-color: var(--accent2); background: rgba(224,92,92,.06); }
+  .callout.warn strong { color: var(--accent2); }
+
+  .callout.success { border-color: var(--accent3); background: rgba(72,217,164,.06); }
+  .callout.success strong { color: var(--accent3); }
+
+  /* ─── USE CASES TABLE ─── */
+  .usecase-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 24px 0;
+    font-size: .88rem;
+  }
+  .usecase-table th {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 10px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .usecase-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(30,37,64,.5);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+  .usecase-table tr:hover td { background: var(--surface2); }
+
+  .tag {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin: 2px;
+  }
+  .tag.doc   { background: rgba(79,142,247,.15);  color: var(--accent1); }
+  .tag.kv    { background: rgba(72,217,164,.15);  color: var(--accent3); }
+  .tag.graph { background: rgba(176,110,245,.15); color: var(--accent5); }
+  .tag.col   { background: rgba(245,166,35,.15);  color: var(--accent4); }
+
+  /* ─── LIMITATION CARDS ─── */
+  .limit-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+    margin: 24px 0;
+  }
+
+  .limit-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+    border-left: 3px solid var(--accent2);
+    transition: transform .2s;
+  }
+  .limit-card:hover { transform: translateX(4px); }
+
+  .limit-card h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: .95rem;
+    font-weight: 700;
+    color: var(--heading);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .limit-card p { font-size: .85rem; color: var(--muted); margin: 0; }
+
+  /* ─── CODE SNIPPET ─── */
+  .code-block {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    font-family: 'DM Mono', monospace;
+    font-size: .82rem;
+    line-height: 1.7;
+    overflow-x: auto;
+    margin: 16px 0;
+    color: #a8b8d8;
+  }
+  .code-block .kw { color: #7ec8e3; }
+  .code-block .str{ color: #98c379; }
+  .code-block .num{ color: #d19a66; }
+  .code-block .cmt{ color: #5c6370; font-style: italic; }
+  .code-block .key{ color: #e06c75; }
+
+  /* ─── FOOTER ─── */
+  .footer {
+    text-align: center;
+    padding: 60px 24px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity .6s ease, transform .6s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ─── DIVIDER ─── */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 0;
+  }
+
+  /* scroll indicator */
+  .scroll-hint {
+    position: absolute;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    animation: fadeUp 1s .8s ease both;
+  }
+  .scroll-hint::after {
+    content: '';
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--muted), transparent);
+    animation: scrollLine 1.5s ease infinite;
+  }
+  @keyframes scrollLine {
+    0%   { transform: scaleY(1); transform-origin: top; }
+    50%  { transform: scaleY(.4); transform-origin: top; }
+    100% { transform: scaleY(1); transform-origin: top; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero">
+  <div class="grid-bg"></div>
+  <div class="hero-eyebrow">Complete Study Guide · Database Systems</div>
+  <h1 class="hero-title">No<span>SQL</span></h1>
+  <p class="hero-sub">A thorough walkthrough of NoSQL concepts, database types, the CAP Theorem, BASE properties, and real-world use cases.</p>
+  <div class="toc-pills">
+    <a href="#intro"   class="toc-pill">01 Introduction</a>
+    <a href="#types"   class="toc-pill">02 DB Types</a>
+    <a href="#cap"     class="toc-pill">03 CAP Theorem</a>
+    <a href="#base"    class="toc-pill">04 BASE Properties</a>
+    <a href="#usecases"class="toc-pill">05 Use Cases</a>
+    <a href="#limits"  class="toc-pill">06 Limitations</a>
+  </div>
+  <div class="scroll-hint">SCROLL</div>
+</section>
+
+<!-- ═══ 01 INTRODUCTION ═══ -->
+<section class="section reveal" id="intro">
+  <div class="section-label" style="color:var(--accent3)">01 &nbsp;·&nbsp; Introduction</div>
+  <h2 class="section-title">What is NoSQL?</h2>
+
+  <p>NoSQL stands for <strong>"Not Only SQL"</strong>. It refers to a broad category of database management systems that store and retrieve data in ways fundamentally different from traditional relational (SQL) databases. Instead of organizing data into strict rows and columns inside tables, NoSQL databases use flexible data models that can handle unstructured, semi-structured, or rapidly changing data.</p>
+
+  <p>The term originated around 2009 when engineers at companies like Google, Amazon, and Facebook needed databases that could scale horizontally across thousands of commodity servers while serving millions of users simultaneously — something relational databases weren't designed to do efficiently.</p>
+
+  <h3>Why NoSQL? — The Motivation</h3>
+  <p>Relational databases are excellent for structured, transactional data where consistency is paramount (banking, HR systems). However, modern applications demand:</p>
+
+  <div class="card-grid">
+    <div class="card blue reveal">
+      <div class="card-icon">⚡</div>
+      <div class="card-title">Massive Scale</div>
+      <p>Billions of records and thousands of concurrent users. SQL struggles to scale horizontally (across machines).</p>
+    </div>
+    <div class="card green reveal">
+      <div class="card-icon">🔀</div>
+      <div class="card-title">Flexible Schemas</div>
+      <p>Data structures change frequently in agile development. NoSQL allows adding fields without altering schemas.</p>
+    </div>
+    <div class="card gold reveal">
+      <div class="card-icon">🌐</div>
+      <div class="card-title">Distributed Systems</div>
+      <p>Data distributed across geographically dispersed nodes with high availability and low latency.</p>
+    </div>
+    <div class="card purple reveal">
+      <div class="card-icon">📦</div>
+      <div class="card-title">Varied Data Types</div>
+      <p>JSON documents, key-value pairs, graphs, time series — data that doesn't fit neatly into tables.</p>
+    </div>
+  </div>
+
+  <h3>NoSQL vs. SQL — Key Differences</h3>
+  <table class="usecase-table">
+    <thead>
+      <tr><th>Feature</th><th>SQL (Relational)</th><th>NoSQL</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Data Model</td><td>Tables (rows & columns)</td><td>Documents, Key-Value, Graph, Column</td></tr>
+      <tr><td>Schema</td><td>Fixed schema (rigid)</td><td>Dynamic / Schema-less</td></tr>
+      <tr><td>Scalability</td><td>Vertical (scale up)</td><td>Horizontal (scale out)</td></tr>
+      <tr><td>Transactions</td><td>Full ACID support</td><td>Eventual consistency (BASE)</td></tr>
+      <tr><td>Query Language</td><td>Standardized SQL</td><td>DB-specific APIs</td></tr>
+      <tr><td>Best For</td><td>Structured, relational data</td><td>Big data, real-time web apps</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout info">
+    <strong>Key Insight:</strong> NoSQL doesn't replace SQL — it complements it. Many modern systems use both (polyglot persistence): SQL for transactions, NoSQL for analytics, caching, or user sessions.
+  </div>
+</section>
+
+<!-- ═══ 02 TYPES ═══ -->
+<section class="section reveal" id="types">
+  <div class="section-label" style="color:var(--accent1)">02 &nbsp;·&nbsp; Types of NoSQL Databases</div>
+  <h2 class="section-title">Four Core Models</h2>
+  <p>NoSQL databases are broadly classified into four main types, each optimized for a specific data model and access pattern.</p>
+
+  <!-- KEY-VALUE -->
+  <div class="dbtype reveal">
+    <div class="dbtype-header">
+      <span style="font-size:2.5rem">🗝️</span>
+      <h3>1. Key-Value Stores</h3>
+      <span class="dbtype-badge green">Simplest Model</span>
+    </div>
+    <p>The simplest form of NoSQL. Data is stored as a collection of key-value pairs, just like a dictionary or hash map. Every value is associated with a unique key. The database has no knowledge of what's inside the value — it can be a string, JSON, binary, or anything.</p>
+
+    <div class="code-block">
+<span class="cmt">// Redis Example</span>
+SET user:1001 <span class="str">"{"name":"Alice","age":28}"</span>
+GET user:1001  <span class="cmt">→ returns the JSON string</span>
+
+SET session:abc123 <span class="str">"active"</span>  EXPIRE session:abc123 <span class="num">3600</span>
+<span class="cmt">// Session expires in 1 hour</span>
+    </div>
+
+    <div class="examples-row">
+      <span class="ex-tag">Redis</span>
+      <span class="ex-tag">Amazon DynamoDB</span>
+      <span class="ex-tag">Riak</span>
+      <span class="ex-tag">Memcached</span>
+      <span class="ex-tag">Voldemort</span>
+    </div>
+    <div class="pros-cons">
+      <div class="pros">
+        <div class="pros-title">✓ STRENGTHS</div>
+        <ul>
+          <li>Extremely fast lookups — O(1)</li>
+          <li>Highly scalable and distributable</li>
+          <li>Perfect for caching</li>
+          <li>Simple data model</li>
+        </ul>
+      </div>
+      <div class="cons">
+        <div class="cons-title">✗ WEAKNESSES</div>
+        <ul>
+          <li>No query by value (must know key)</li>
+          <li>Not suitable for complex relationships</li>
+          <li>Limited querying capability</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout success"><strong>Best For:</strong> Session management, caching, leaderboards, real-time analytics, shopping carts.</div>
+  </div>
+
+  <!-- DOCUMENT -->
+  <div class="dbtype reveal">
+    <div class="dbtype-header">
+      <span style="font-size:2.5rem">📄</span>
+      <h3>2. Document Stores</h3>
+      <span class="dbtype-badge blue">Most Popular</span>
+    </div>
+    <p>Document databases store data as semi-structured documents, typically in JSON, BSON (Binary JSON), or XML format. Unlike key-value stores, the database understands the document's structure, allowing queries on any field within the document. Each document can have a different structure (schema-less).</p>
+
+    <div class="code-block">
+<span class="cmt">// MongoDB Document Example</span>
+{
+  <span class="key">"_id"</span>: <span class="str">"user_1001"</span>,
+  <span class="key">"name"</span>: <span class="str">"Alice"</span>,
+  <span class="key">"email"</span>: <span class="str">"alice@example.com"</span>,
+  <span class="key">"orders"</span>: [
+    { <span class="key">"id"</span>: <span class="num">1</span>, <span class="key">"item"</span>: <span class="str">"Laptop"</span>, <span class="key">"price"</span>: <span class="num">999</span> },
+    { <span class="key">"id"</span>: <span class="num">2</span>, <span class="key">"item"</span>: <span class="str">"Mouse"</span>,  <span class="key">"price"</span>: <span class="num">25</span>  }
+  ],
+  <span class="key">"address"</span>: { <span class="key">"city"</span>: <span class="str">"Bangalore"</span>, <span class="key">"pin"</span>: <span class="str">"560001"</span> }
+}
+    </div>
+
+    <div class="examples-row">
+      <span class="ex-tag">MongoDB</span>
+      <span class="ex-tag">CouchDB</span>
+      <span class="ex-tag">Firestore</span>
+      <span class="ex-tag">Elasticsearch</span>
+      <span class="ex-tag">RavenDB</span>
+    </div>
+    <div class="pros-cons">
+      <div class="pros">
+        <div class="pros-title">✓ STRENGTHS</div>
+        <ul>
+          <li>Flexible, schema-less documents</li>
+          <li>Rich query capabilities</li>
+          <li>Natural fit for OOP/JSON data</li>
+          <li>Easy horizontal scaling (sharding)</li>
+          <li>Nested data = fewer JOINs</li>
+        </ul>
+      </div>
+      <div class="cons">
+        <div class="cons-title">✗ WEAKNESSES</div>
+        <ul>
+          <li>Data duplication possible</li>
+          <li>No enforced schema = inconsistency risk</li>
+          <li>Complex transactions limited</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout success"><strong>Best For:</strong> Content management, catalogs, user profiles, mobile apps, blogging platforms, e-commerce.</div>
+  </div>
+
+  <!-- COLUMN-FAMILY -->
+  <div class="dbtype reveal">
+    <div class="dbtype-header">
+      <span style="font-size:2.5rem">📊</span>
+      <h3>3. Column-Family (Wide Column) Stores</h3>
+      <span class="dbtype-badge gold">Analytical Powerhouse</span>
+    </div>
+    <p>Column-family stores organize data into rows and dynamic columns, but unlike relational databases, different rows can have different columns. Columns are grouped into "column families" — related columns stored together on disk. This allows extremely fast reads for specific columns across millions of rows.</p>
+
+    <p>Think of it as a two-dimensional key-value map: <code style="font-family:'DM Mono',monospace;color:var(--accent4)">Row Key → Column Family → Column → Value (with timestamp)</code></p>
+
+    <div class="code-block">
+<span class="cmt">// Cassandra — Column Family Example</span>
+<span class="kw">CREATE TABLE</span> user_activity (
+  user_id    <span class="kw">UUID</span>,
+  date       <span class="kw">DATE</span>,
+  login_time <span class="kw">TIMESTAMP</span>,
+  action     <span class="kw">TEXT</span>,
+  <span class="kw">PRIMARY KEY</span> (user_id, date)
+) <span class="kw">WITH CLUSTERING ORDER BY</span> (date <span class="kw">DESC</span>);
+<span class="cmt">// Rows partitioned by user_id, sorted by date</span>
+    </div>
+
+    <div class="examples-row">
+      <span class="ex-tag">Apache Cassandra</span>
+      <span class="ex-tag">HBase</span>
+      <span class="ex-tag">Google Bigtable</span>
+      <span class="ex-tag">ScyllaDB</span>
+    </div>
+    <div class="pros-cons">
+      <div class="pros">
+        <div class="pros-title">✓ STRENGTHS</div>
+        <ul>
+          <li>Handles petabytes of data</li>
+          <li>Very fast column-based reads</li>
+          <li>Excellent write throughput</li>
+          <li>Fault-tolerant by design</li>
+          <li>Great for time-series data</li>
+        </ul>
+      </div>
+      <div class="cons">
+        <div class="cons-title">✗ WEAKNESSES</div>
+        <ul>
+          <li>Complex data modeling required</li>
+          <li>Limited ad-hoc querying</li>
+          <li>Steep learning curve</li>
+          <li>No JOINs or subqueries</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout success"><strong>Best For:</strong> IoT sensor data, time-series, write-heavy workloads, recommendation systems, financial tick data.</div>
+  </div>
+
+  <!-- GRAPH -->
+  <div class="dbtype reveal">
+    <div class="dbtype-header">
+      <span style="font-size:2.5rem">🕸️</span>
+      <h3>4. Graph Databases</h3>
+      <span class="dbtype-badge purple">Relationship-Focused</span>
+    </div>
+    <p>Graph databases store data as nodes (entities), edges (relationships), and properties. They are purpose-built for data with complex, interconnected relationships. Traversing relationships is a first-class operation, making them far superior to SQL for graph-shaped data where you'd otherwise need expensive recursive JOINs.</p>
+
+    <p>For example: <strong>User -[FRIENDS_WITH]→ User -[LIKES]→ Post -[TAGGED_WITH]→ Topic</strong></p>
+
+    <div class="code-block">
+<span class="cmt">// Neo4j — Cypher Query Language</span>
+<span class="cmt">// Find all friends of Alice who like "Python"</span>
+<span class="kw">MATCH</span> (alice:User {name: <span class="str">"Alice"</span>})
+      -[:FRIENDS_WITH]->(friend:User)
+      -[:LIKES]->(topic:Topic {name: <span class="str">"Python"</span>})
+<span class="kw">RETURN</span> friend.name
+    </div>
+
+    <div class="examples-row">
+      <span class="ex-tag">Neo4j</span>
+      <span class="ex-tag">Amazon Neptune</span>
+      <span class="ex-tag">ArangoDB</span>
+      <span class="ex-tag">JanusGraph</span>
+      <span class="ex-tag">TigerGraph</span>
+    </div>
+    <div class="pros-cons">
+      <div class="pros">
+        <div class="pros-title">✓ STRENGTHS</div>
+        <ul>
+          <li>Blazing-fast relationship traversal</li>
+          <li>Natural for connected data</li>
+          <li>Flexible property model</li>
+          <li>Intuitive graph query languages (Cypher)</li>
+        </ul>
+      </div>
+      <div class="cons">
+        <div class="cons-title">✗ WEAKNESSES</div>
+        <ul>
+          <li>Not suitable for tabular data</li>
+          <li>Harder to shard at scale</li>
+          <li>Niche use case (overkill for simple apps)</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout success"><strong>Best For:</strong> Social networks, fraud detection, knowledge graphs, recommendation engines, network topology.</div>
+  </div>
+</section>
+
+<!-- ═══ 03 CAP THEOREM ═══ -->
+<section class="section reveal" id="cap">
+  <div class="section-label" style="color:var(--accent5)">03 &nbsp;·&nbsp; CAP Theorem</div>
+  <h2 class="section-title">The CAP Theorem</h2>
+
+  <p>Proposed by computer scientist <strong>Eric Brewer</strong> in 2000 and formally proven by Seth Gilbert and Nancy Lynch in 2002, the CAP Theorem is a fundamental principle in distributed systems. It states:</p>
+
+  <div class="callout" style="border-color:var(--accent5); background: rgba(176,110,245,.08)">
+    <strong style="color:var(--accent5)">CAP Theorem:</strong> A distributed data system can only guarantee <strong>two out of three</strong> properties simultaneously — Consistency, Availability, and Partition Tolerance.
+  </div>
+
+  <!-- Three properties -->
+  <div class="cap-nodes">
+    <div class="cap-node reveal">
+      <div class="cap-node-letter" style="color:var(--accent1)">C</div>
+      <div class="cap-node-name">Consistency</div>
+      <p>Every read receives the most recent write or an error. All nodes in the cluster see the same data at the same time. No stale reads.</p>
+    </div>
+    <div class="cap-node reveal">
+      <div class="cap-node-letter" style="color:var(--accent3)">A</div>
+      <div class="cap-node-name">Availability</div>
+      <p>Every request receives a response (not an error), even if the response might not contain the most recent data. The system is always up.</p>
+    </div>
+    <div class="cap-node reveal">
+      <div class="cap-node-letter" style="color:var(--accent4)">P</div>
+      <div class="cap-node-name">Partition Tolerance</div>
+      <p>The system continues to operate even when network partitions occur (some nodes can't communicate with others). Essential in real-world distributed systems.</p>
+    </div>
+  </div>
+
+  <h3>The Fundamental Trade-off</h3>
+  <p>In a real distributed system, <strong>network partitions (P) are unavoidable</strong> — they will happen due to hardware failures, network issues, etc. Therefore, the real choice is between <strong>Consistency (C) and Availability (A)</strong>:</p>
+
+  <div class="cap-combos">
+    <div class="cap-combo reveal">
+      <div class="combo-label" style="color:var(--accent1)">CP Systems</div>
+      <div class="combo-sub">Consistency + Partition Tolerance</div>
+      <p class="combo-examples">When a partition occurs, these systems return errors rather than stale data. They sacrifice availability to stay consistent.</p>
+      <div class="examples-row" style="justify-content:center;margin-top:12px">
+        <span class="ex-tag">HBase</span>
+        <span class="ex-tag">MongoDB (w/ strong consistency)</span>
+        <span class="ex-tag">Zookeeper</span>
+      </div>
+    </div>
+    <div class="cap-combo reveal">
+      <div class="combo-label" style="color:var(--accent3)">AP Systems</div>
+      <div class="combo-sub">Availability + Partition Tolerance</div>
+      <p class="combo-examples">When a partition occurs, these systems keep serving requests but may return stale data. They sacrifice consistency for availability.</p>
+      <div class="examples-row" style="justify-content:center;margin-top:12px">
+        <span class="ex-tag">Cassandra</span>
+        <span class="ex-tag">CouchDB</span>
+        <span class="ex-tag">DynamoDB</span>
+      </div>
+    </div>
+    <div class="cap-combo reveal">
+      <div class="combo-label" style="color:var(--accent4)">CA Systems</div>
+      <div class="combo-sub">Consistency + Availability</div>
+      <p class="combo-examples">These are single-node / non-distributed systems. They're consistent and available, but if a network partition occurs, they fail. Rare in practice.</p>
+      <div class="examples-row" style="justify-content:center;margin-top:12px">
+        <span class="ex-tag">MySQL (single node)</span>
+        <span class="ex-tag">PostgreSQL</span>
+      </div>
+    </div>
+  </div>
+
+  <h3>Practical Implication for NoSQL</h3>
+  <p>Most NoSQL databases are distributed by design, so Partition Tolerance (P) is non-negotiable. This is why NoSQL systems largely fall into two camps:</p>
+  <ul style="margin-left:20px; margin-bottom:16px">
+    <li style="margin-bottom:8px"><strong>CP NoSQL</strong> — prioritizes data accuracy (financial systems, inventory)</li>
+    <li style="margin-bottom:8px"><strong>AP NoSQL</strong> — prioritizes uptime and response (social media, DNS, shopping carts)</li>
+  </ul>
+
+  <div class="callout warn">
+    <strong>Note:</strong> CAP is often oversimplified. Real systems allow tunable consistency — for example, Cassandra lets you choose your consistency level per query (ONE, QUORUM, ALL), effectively sliding between CP and AP behavior dynamically.
+  </div>
+</section>
+
+<!-- ═══ 04 BASE ═══ -->
+<section class="section reveal" id="base">
+  <div class="section-label" style="color:var(--accent4)">04 &nbsp;·&nbsp; BASE Properties</div>
+  <h2 class="section-title">BASE vs. ACID</h2>
+
+  <p>Traditional SQL databases follow <strong>ACID</strong> properties to guarantee reliable transactions. NoSQL databases, especially AP systems, relax these guarantees in favor of performance and scalability, following <strong>BASE</strong> properties instead.</p>
+
+  <div class="acid-base-compare">
+    <div class="acid-box reveal">
+      <h3 style="color:var(--accent1); margin-top:0; margin-bottom:16px">⚙️ ACID</h3>
+      <p style="font-size:.85rem; color:var(--muted); margin-bottom:16px">Traditional SQL — Strong Consistency</p>
+      <ul class="prop-list">
+        <li><span class="prop-letter">A</span><div><strong>Atomicity</strong> — All operations in a transaction succeed, or none do. No partial updates.</div></li>
+        <li><span class="prop-letter">C</span><div><strong>Consistency</strong> — Every transaction brings the DB from one valid state to another. Rules are never violated.</div></li>
+        <li><span class="prop-letter">I</span><div><strong>Isolation</strong> — Concurrent transactions don't interfere with each other. Appears as if executed serially.</div></li>
+        <li><span class="prop-letter">D</span><div><strong>Durability</strong> — Once committed, data is permanently saved even after crashes.</div></li>
+      </ul>
+    </div>
+    <div class="base-box reveal">
+      <h3 style="color:var(--accent3); margin-top:0; margin-bottom:16px">🌱 BASE</h3>
+      <p style="font-size:.85rem; color:var(--muted); margin-bottom:16px">NoSQL — Eventual Consistency</p>
+      <ul class="prop-list">
+        <li><span class="prop-letter">BA</span><div><strong>Basically Available</strong> — The system guarantees availability. Every request gets a response, possibly stale.</div></li>
+        <li><span class="prop-letter">S</span><div><strong>Soft State</strong> — The system state may change over time, even without new input, as data propagates to all nodes.</div></li>
+        <li><span class="prop-letter">E</span><div><strong>Eventually Consistent</strong> — Given enough time without new updates, all nodes will converge to the same value.</div></li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Explaining Each BASE Property in Depth</h3>
+
+  <div class="dbtype reveal" style="border-left: 3px solid var(--accent3);">
+    <h3 style="margin-top:0; color:var(--accent3)">Basically Available (BA)</h3>
+    <p>The system responds to every request, even during failures. If some nodes are down or partitioned, the remaining nodes still serve data. The response might be stale or partial, but you will always get a response — never a total failure.</p>
+    <div class="callout success"><strong>Example:</strong> Amazon's shopping cart. Even during a network partition, you can still add items to your cart. A minor inconsistency (duplicate item) is acceptable; blocking the entire cart is not.</div>
+  </div>
+
+  <div class="dbtype reveal" style="border-left: 3px solid var(--accent4);">
+    <h3 style="margin-top:0; color:var(--accent4)">Soft State (S)</h3>
+    <p>Unlike ACID where the state is always well-defined, in BASE the state of the system can be in flux at any given time. Data is being replicated across nodes asynchronously, meaning different nodes might hold different versions of the data at the same instant. The state is "soft" — it's not guaranteed to be consistent until eventual consistency is reached.</p>
+    <div class="callout"><strong>Example:</strong> After you post a tweet, your followers in different regions might not see it at exactly the same millisecond — the state of "who has seen the tweet" is soft and evolving.</div>
+  </div>
+
+  <div class="dbtype reveal" style="border-left: 3px solid var(--accent5);">
+    <h3 style="margin-top:0; color:var(--accent5)">Eventually Consistent (E)</h3>
+    <p>This is the most important and defining property of BASE. The system guarantees that if no new updates are made to a given data item, eventually all replicas of that item will converge and be identical. "Eventually" doesn't mean a specific time — it depends on network latency, replication lag, and system load, but it's guaranteed to happen.</p>
+
+    <p>There are different levels of eventual consistency:</p>
+    <ul style="margin-left:20px; margin-bottom:16px">
+      <li style="margin-bottom:8px"><strong>Monotonic Read Consistency</strong> — You'll never read older data after reading newer data</li>
+      <li style="margin-bottom:8px"><strong>Read-Your-Own-Write Consistency</strong> — You always see your own writes immediately</li>
+      <li style="margin-bottom:8px"><strong>Causal Consistency</strong> — Causally related operations are seen in order by all nodes</li>
+    </ul>
+    <div class="callout" style="border-color:var(--accent5); background:rgba(176,110,245,.06)"><strong style="color:var(--accent5)">Example:</strong> Facebook likes. When you like a post, it might show "1,203 likes" to you immediately, but someone in another region might still see "1,202 likes" for a few seconds. Eventually, all servers agree.</div>
+  </div>
+
+  <h3>When to Choose ACID vs. BASE</h3>
+  <table class="usecase-table">
+    <thead>
+      <tr><th>Scenario</th><th>ACID (SQL)</th><th>BASE (NoSQL)</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Bank transfer</td><td>✅ Required</td><td>❌ Risky</td></tr>
+      <tr><td>Social media likes</td><td>❌ Overkill</td><td>✅ Perfect</td></tr>
+      <tr><td>E-commerce inventory</td><td>✅ Preferred</td><td>⚠️ With caution</td></tr>
+      <tr><td>User session store</td><td>❌ Slow</td><td>✅ Ideal</td></tr>
+      <tr><td>Real-time analytics</td><td>❌ Too rigid</td><td>✅ Excellent</td></tr>
+      <tr><td>Hospital records</td><td>✅ Required</td><td>❌ Dangerous</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ═══ 05 USE CASES ═══ -->
+<section class="section reveal" id="usecases">
+  <div class="section-label" style="color:var(--accent2)">05 &nbsp;·&nbsp; Use Cases</div>
+  <h2 class="section-title">When to Use NoSQL</h2>
+  <p>NoSQL databases shine in specific scenarios. Choosing the right database type is critical for system performance and developer productivity.</p>
+
+  <table class="usecase-table reveal">
+    <thead>
+      <tr><th>Use Case</th><th>Best DB Type</th><th>Why NoSQL?</th><th>Example</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Real-time caching</strong></td>
+        <td><span class="tag kv">Key-Value</span></td>
+        <td>Sub-millisecond lookups by key</td>
+        <td>Redis caching user sessions, API throttling</td>
+      </tr>
+      <tr>
+        <td><strong>Content Management</strong></td>
+        <td><span class="tag doc">Document</span></td>
+        <td>Flexible schema per content type</td>
+        <td>MongoDB for blog posts, product catalogs</td>
+      </tr>
+      <tr>
+        <td><strong>Social Networks</strong></td>
+        <td><span class="tag graph">Graph</span></td>
+        <td>Fast relationship traversal</td>
+        <td>Neo4j for friend-of-friend queries</td>
+      </tr>
+      <tr>
+        <td><strong>IoT / Time-Series</strong></td>
+        <td><span class="tag col">Column-Family</span></td>
+        <td>High write throughput, time-ordered</td>
+        <td>Cassandra for sensor data streams</td>
+      </tr>
+      <tr>
+        <td><strong>Recommendation Engines</strong></td>
+        <td><span class="tag graph">Graph</span></td>
+        <td>Graph algorithms on user-item relations</td>
+        <td>Amazon Neptune for "users also bought"</td>
+      </tr>
+      <tr>
+        <td><strong>Mobile Apps</strong></td>
+        <td><span class="tag doc">Document</span></td>
+        <td>JSON-native, easy offline sync</td>
+        <td>Firebase Firestore for mobile backends</td>
+      </tr>
+      <tr>
+        <td><strong>Fraud Detection</strong></td>
+        <td><span class="tag graph">Graph</span></td>
+        <td>Detect patterns across linked accounts</td>
+        <td>Graph DB to find circular transaction rings</td>
+      </tr>
+      <tr>
+        <td><strong>Big Data Analytics</strong></td>
+        <td><span class="tag col">Column-Family</span></td>
+        <td>Columnar reads on petabyte data</td>
+        <td>HBase on Hadoop for log analytics</td>
+      </tr>
+      <tr>
+        <td><strong>Shopping Carts</strong></td>
+        <td><span class="tag kv">Key-Value</span></td>
+        <td>Simple, fast per-user state</td>
+        <td>DynamoDB for Amazon's cart service</td>
+      </tr>
+      <tr>
+        <td><strong>Search / Full-Text</strong></td>
+        <td><span class="tag doc">Document</span></td>
+        <td>Inverted index, rich text queries</td>
+        <td>Elasticsearch for log search, e-commerce</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Real-World Company Examples</h3>
+  <div class="card-grid">
+    <div class="card blue reveal">
+      <div class="card-title">🐦 Twitter / X</div>
+      <p>Uses Redis for timelines (key-value caching) and Cassandra for tweet storage (column-family) — billions of tweets, high write volume.</p>
+    </div>
+    <div class="card green reveal">
+      <div class="card-title">🎵 Spotify</div>
+      <p>Uses Cassandra for user listening history — time-series data across millions of users globally.</p>
+    </div>
+    <div class="card gold reveal">
+      <div class="card-title">🛒 Amazon</div>
+      <p>Built DynamoDB for their own shopping cart service — key-value store that survives node failures with always-on availability.</p>
+    </div>
+    <div class="card purple reveal">
+      <div class="card-title">🔵 LinkedIn</div>
+      <p>Uses a graph model to power "People You May Know" — traversing degree-of-connection graphs across 900M+ members.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ 06 LIMITATIONS ═══ -->
+<section class="section reveal" id="limits">
+  <div class="section-label" style="color:var(--accent2)">06 &nbsp;·&nbsp; Limitations</div>
+  <h2 class="section-title">Limitations of NoSQL</h2>
+  <p>NoSQL is powerful, but it's not a silver bullet. Understanding its limitations is just as important as knowing its strengths — especially for exam answers!</p>
+
+  <div class="limit-grid">
+    <div class="limit-card reveal">
+      <h4>⚠️ No Standard Query Language</h4>
+      <p>Each NoSQL database has its own API or query language (Cypher, CQL, MQL). There's no universal standard like SQL, creating steep learning curves and vendor lock-in.</p>
+    </div>
+    <div class="limit-card reveal">
+      <h4>⚠️ Weak Consistency (Eventual)</h4>
+      <p>AP NoSQL systems sacrifice strong consistency. For applications needing real-time accuracy (banking, stock trading), eventual consistency is dangerous and unacceptable.</p>
+    </div>
+    <div class="limit-card reveal">
+      <h4>⚠️ Limited Transaction Support</h4>
+      <p>Multi-document / multi-row ACID transactions are difficult or unsupported in many NoSQL systems. While MongoDB added multi-document transactions in v4.0, they're still limited compared to SQL.</p>
+    </div>
+    <div class="limit-card reveal">
+      <h4>⚠️ No Joins / Complex Queries</h4>
+      <p>NoSQL databases are not designed for complex JOIN operations across collections. You often must denormalize data (duplicate it) which leads to larger storage requirements.</p>
+    </div>
+    <div class="limit-card reveal">
+      <h4>⚠️ Immature Ecosystem</h4>
+      <p>Compared to decades of SQL tooling (reporting, BI, ORM, monitoring), the NoSQL ecosystem is less mature. Fewer enterprise-grade BI tools natively support NoSQL.</p>
+    </div>
+    <div class="limit-card reveal">
+      <h4>⚠️ Schema-less = Risk of Chaos</h4>
+      <p>Without enforced schemas, developers can accidentally insert malformed data. This flexibility becomes a liability in large teams without strict application-level validation.</p>
+    </div>
+    <div class="limit-card reveal">
+      <h4>⚠️ Operational Complexity</h4>
+      <p>Managing distributed NoSQL clusters (replication, sharding, failure recovery) is complex. It requires specialized knowledge that many teams lack.</p>
+    </div>
+    <div class="limit-card reveal">
+      <h4>⚠️ Data Duplication</h4>
+      <p>Denormalization (storing the same data in multiple places) improves read performance but increases storage costs and makes updates harder — changing one piece of data requires updating multiple documents.</p>
+    </div>
+    <div class="limit-card reveal">
+      <h4>⚠️ Not Suitable for All Domains</h4>
+      <p>Highly relational data (ERP systems, accounting, HR) is naturally tabular. Forcing it into NoSQL adds complexity without benefit. SQL genuinely wins in these domains.</p>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <strong>Exam Tip:</strong> Always answer "when to use NoSQL" and "limitations" together — examiners love it when you show you understand trade-offs, not just features.
+  </div>
+
+  <h3>Summary Comparison Table</h3>
+  <table class="usecase-table">
+    <thead>
+      <tr><th>Aspect</th><th>NoSQL ✅ Strong</th><th>NoSQL ⚠️ Weak</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Horizontal Scalability</td><td>Excellent — designed for it</td><td>—</td></tr>
+      <tr><td>Flexible Schema</td><td>Agile development, JSON-native</td><td>Risk of inconsistent data</td></tr>
+      <tr><td>High Availability</td><td>AP systems stay up during failures</td><td>CP systems may reject requests</td></tr>
+      <tr><td>Write Throughput</td><td>Very high (Cassandra, Redis)</td><td>—</td></tr>
+      <tr><td>Strong Consistency</td><td>—</td><td>Most NoSQL trades this away</td></tr>
+      <tr><td>Complex Queries</td><td>—</td><td>No JOINs, limited aggregation</td></tr>
+      <tr><td>ACID Transactions</td><td>—</td><td>Difficult / limited</td></tr>
+      <tr><td>Standardization</td><td>—</td><td>No universal query language</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer class="footer">
+  NoSQL Complete Study Guide &nbsp;·&nbsp; Covers: Introduction · DB Types · CAP Theorem · BASE Properties · Use Cases · Limitations
+</footer>
+
+<script>
+  // Intersection Observer for reveal animations
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.07 });
+  reveals.forEach(r => observer.observe(r));
+</script>
+</body>
+</html>
